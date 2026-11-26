@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel = "stylesheet" href="style.css">
+    <title>CyberShield | Dashboard</title>
+    <link rel = "stylesheet" href="/style.css">
 </head>
 <body>
     <header class = "site-header"> 
-        <a href = "dashboard.html"> </a>
+         <a href="/dashboard" class="logo">CyberShield</a>
         <div class = "header-right">
-            <span class = "meta "> you@example.com</span>
+         <span class="meta"><%= user.local.email %></span>
 
-        <form action = "login.html"> <button class = "btn-secondary" type = "submit"> logout</button>
-        
-        </form>
+       <a href="/logout" class="btn-secondary">Log out</a>
         </div>
 
     </header>
@@ -24,10 +22,15 @@
     <section>
         <h2> Run a scan</h2>
 
-        <form class = "panel" action = "scan.html" method = "get">
+        
 
-            <label for="configtype"> What are you scanning</label>
-            <select id ="configtype" name = "configtype"> 
+        <form class = "panel" action = "/scans" method = "post">
+
+        <label for="name">Scan name</label>
+        <input id="name" name="name" placeholder="Production account">
+
+            <label for="configType"> What are you scanning</label>
+            <select id ="configType" name = "configType"> 
                 <option value = 's3'>s3 bucket policy</option>
                 <option value = 'iam'>IAM policy</option>
                 <option value = "security-group"> security Groups </option>
@@ -36,31 +39,30 @@
             <label for="config"> Paste the Json</label>
             <textarea id = "config" name="config" rows="10" required ></textarea>
 
-            <div class = "button-list">
-                <button type = "submit" class = "btn">Run scan</button>
-                  <button type = "submit" class = "btn-secondary">Run scan</button>
+            <div class = "button-row">
+                <button type = "submit" class = "btn">Run scan</button>  
             </div>
         </form>
     </section>
 
 
     <section>
-        <h2> your scans </h2>
+        <h2> Your Scans </h2>
         <ul class = "scan-list">
-            <li class = "scan-card">
-                <a class = "scan-name" href = "scan.html">production account </a>
-
-                <div class = "scan-info">
-                    <span> Security groups </span>
-                      <span> 10/20/2026</span>
-                      <span class = "open-count"> 0 open </span>
-                      <span> 3 fixed</span>
-                </div>
-                
-                <button class = "btn-link" type = "button">Delete</button>
-
-            </li>
-
+           <% if (scans.length === 0) { %>
+                <li class = "empty"> You have not run any scans yet</li>
+                <% } %>
+           
+            <% scans.forEach(function(scan) { %>
+                <li class = "scan-card">
+                    <a class = "scan-name" href= "/scans/<%= scan._id %>"> <%= scan.name %> </a>
+                    <div class = "scan-info">
+                       <span class="open-count"><%= scan.findings.filter(f => f.status === 'open').length %> open</span>
+                        <span class="progress-count"><%= scan.findings.filter(f => f.status === 'in_progress').length %> in progress</span>
+                        <span><%= scan.findings.filter(f => f.status === 'fixed').length %> fixed</span>
+                    </div>
+                </li>
+            <% }) %>
         </ul>
 
         </section>

@@ -1,18 +1,26 @@
+const Scan = require('./models/scan')
+const { runRules } = require('./rules')
+
 module.exports = function(app, passport, db) {
 
   const objectId = require('mongodb').ObjectId
   
 
-   
     app.get('/', function(req, res) {
         res.render('index.ejs');
 
         
     });
 
-    app.get('/dashboard', function(req, res) {
-    res.render('dashboard.ejs', { user: req.user });
-  });
+    app.get('/dashboard', isLoggedIn, async function(req, res) {
+      try {
+      const scans = await Scan.find({ userId: req.user.id }).sort({ createdAt: -1 })
+      res.render('dashboard.ejs', { user: req.user, scans })
+    } catch (err) {
+      console.log(err)
+      res.status(500).send('Could not load your scans.')
+    }
+    }) 
 
    
     app.get('/profile', isLoggedIn, function(req, res) {
@@ -48,18 +56,41 @@ module.exports = function(app, passport, db) {
 
 
 
-    app.get('/jobs/:id', isLoggedIn, (req, res) => {
-      console.log('Job ID:', req.params.id)
-      db.collection('jobs')
-      .findOne({_id: new objectId(req.params.id), userId: req.user.id}, 
-         {
-        sort: {_id: -1}
-       
-      }, (err, result) => {
-        if (err) return res.send(err)
-        res.render( 'job.ejs', {user: req.user, result})
+    app.get('/scans/:id', isLoggedIn, async function(req, res){
+     try {
+      const scan = await Scan.findOne({ _id: req.params.id, userId: req.user.id })
+      if(!scan) return res.status(404).send('Scan not found')
+        
+        const total = scan.findings.length
+        const fixed = scan.findings.filter(f => f.status === 'fixed').length
+
+        res.render('scan.ejs', { user: req.user, scan, total, fixed })
+  }catch (err) {
+      console.log(err)
+      res.status(404).send('Could not load scan')
+    }
+})
+
+
+app.post('/scans/:id/f/:findingId', isLoggedIn, async function(req, res){
+  const allowed = ['open', 'in_progress', 'fixed', 'ignored']
+  if(!allowed.includes(req.body.status)) return res.status(400).send('Invalid status')
+
+    try{
+      await Scan.updateOne(
+        { _id: req.params.id, userId: req.user.id, 'findings._id': req.params.findingId },
+        { $set: { 'findings.$.status': req.body.status } }
+)
+      res.redirect('/scans/' + req.params.id)
+    } catch (err) {
+      console.log(err)
+      res.status(500).send('Could not update finding status')
+    }
+
       })
-    })
+
+
+   
 
    
     app.get('/logout', function(req, res) {
@@ -146,6 +177,63 @@ app.put('/jobs/:id/:items/:itemId', isLoggedIn, (req, res) => {
       })
     })
       
+
+const Scan = require('./models/scan')
+const { runRules } = require('./rules')
+
+
+app.post('/scans', isLoggedIn, async function(req, res){
+  let config
+  try{
+    config = JSON.parse(req.body.config)
+  }catch (err){
+
+return res.status(400).send('Invalid JSON')
+
+  }
+
+  let findings 
+    try {
+      findings = runRules(req.body.configType, config)
+      console.log(req.body.configType, findings.length)
+      } catch (err) {
+        return res.status(400).send('That config does not look like the type you picked.')
+         console.log(req.body.configType, findings.length)
+        }
+
+    
+        
+
+  const scan = new Scan({
+    userId: req.user.id,
+    name: req.body.name || 'Untitled Scan',
+    configType: req.body.configType,
+    findings
+  })
+
+  try { 
+    await scan.save()
+    res.redirect('/dashboard')
+  } catch (err) {
+    console.log(err)
+    return res.status(500).send('Error saving scan to database')
+  }
+
+  
+})
+  
+
+
+      
+
+
+
+
+
+
+
+
+
 
 
     // app.put('/down', (req, res) => {

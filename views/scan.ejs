@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberShield | Scan results</title>
+    <link rel = "stylesheet" href="/style.css">
+</head>
+<body>
+    <header class = "site-header"> 
+        <a href = "/dashboard" class = "logo">CyberShield</a>
+        <div class = "header-right">
+            <span class = "meta "><%= user.local.email %></span>
+        <a href = "/logout"  class = "btn-secondary">Log out</a>
+        </div>
+    </header>
+
+<main class = "container">
+    <a href = "/dashboard" class = "back">Back to dashboard</a>
+    <h2><%= scan.name %> </h2>
+
+    <div class = "summary">
+        <p class = "stat"><strong><%= total - fixed %></strong> still open</p>
+        <p class = "stat"><strong><%= fixed %></strong> fixed</p>
+        <p class = "stat"><strong><%= total %></strong> found in total</p>
+    </div>
+
+    <div class="progress">
+  <div class="progress-bar" style="width: <%= total ? Math.round(fixed / total * 100) : 0 %>%;"></div>
+</div>
+
+    <% if (total === 0) { %>
+        <p class = "meta">No problems found in this config.</p>
+        <% } %>
+
+<ul class = "findings">
+<% scan.findings.forEach(function(f) { %>
+    <li class ="finding sev-<%= f.severity %><%= f.status === 'fixed' ? ' is-fixed' : '' %>">
+        <div class = "finding-top">
+            <span class = "badge"><%= f.severity %> </span>
+            <strong class = "finding-title"><%= f.title %></strong>
+            </div>
+
+            <p class = "meta"> Resource: <%= f.resource %></p>
+
+            <form action ="/scans/<%= scan._id %>/f/<%= f._id %>" method = "post">
+                <select name = "status">
+                    <option value = "open" <%= f.status === 'open' ? 'selected' : '' %>>Open</option>
+                    <option value = "in_progress" <%= f.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
+                    <option value = "fixed" <%= f.status === 'fixed' ? 'selected' : '' %>>Fixed</option>
+                    <option value = "ignored" <%= f.status === 'ignored' ? 'selected' : '' %>>Ignored</option>
+                </select>
+                <button type = "submit" class = "btn-secondary btn-small">Update</button>
+                </form>
+            <details>
+                <summary>Why it matters and how to fix it</summary>
+                <p><%= f.description %></p>
+                <p class = "fix"> Fix: <%= f.fix %></p>
+            </details>
+            </li>
+            <% }) %>
+</ul>   
+</main>
+</body>
+</html>
+    
+        
+       

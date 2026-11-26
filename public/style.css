@@ -16,8 +16,15 @@ h1, h2 {
   margin: 0 0 12px;
 }
 
-h1 { font-size: 36px; }
-h2 { font-size: 26px; }
+h1 { 
+  font-size: 36px; 
+
+}
+h2 { 
+  
+  font-size: 26px; 
+
+}
 
 a { color: #0b6e6e; }
 
@@ -25,7 +32,6 @@ a { color: #0b6e6e; }
 .error { color: #a3162a; margin: 10px 0 0; }
 .empty { color: #55626e; padding: 12px 0; list-style: none; }
 
-/* header */
 .site-header {
   display: flex;
   justify-content: space-between;
@@ -46,7 +52,11 @@ a { color: #0b6e6e; }
 .header-right .meta { color: #b8c4cf; margin: 0; }
 .header-right form { margin: 0; }
 
-/* layout */
+
+
+
+
+
 .container { max-width: 1000px; margin: 0 auto; padding: 0 20px 40px; }
 
 .two-col {
@@ -69,7 +79,20 @@ input, textarea, select {
   font: inherit;
 }
 
-textarea { font-family: Consolas, Menlo, monospace; font-size: 13px; line-height: 18px; resize: vertical; }
+textarea { 
+  
+  font-family: Consolas, 
+  
+  Menlo, monospace; 
+  
+  font-size: 13px; 
+ 
+  line-height: 18px; 
+  
+  resize: vertical; 
+
+
+}
 
 input:focus-visible, textarea:focus-visible, select:focus-visible,
 button:focus-visible, a:focus-visible, summary:focus-visible {
@@ -107,6 +130,12 @@ button:focus-visible, a:focus-visible, summary:focus-visible {
   padding: 0;
   text-decoration: underline;
 }
+
+.progress-count {
+  color: #8a6709;
+  font-weight: 600;
+}
+
 
 /* auth page */
 .auth-box { max-width: 380px; margin: 80px auto; padding: 0 20px; }
