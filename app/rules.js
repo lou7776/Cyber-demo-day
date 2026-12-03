@@ -149,3 +149,42 @@ module.exports = { checkOpenSSH, checkOpenRDP, checkPublicS3, checkAdminIAM, run
 
 
 
+// {
+//   "SecurityGroups": [{
+//     "GroupId": "sg-demo1234",
+//     "IpPermissions": [
+//       { "FromPort": 22, "ToPort": 22, "IpRanges": [{ "CidrIp": "0.0.0.0/0" }] },
+//       { "FromPort": 3389, "ToPort": 3389, "IpRanges": [{ "CidrIp": "0.0.0.0/0" }] }
+//     ]
+//   }]
+// }
+
+
+
+// {
+//   "Version": "2012-10-17",
+//   "Statement": [{
+//     "Sid": "PublicReadGetObject",
+//     "Effect": "Allow",
+//     "Principal": "*",
+//     "Action": "s3:GetObject",
+//     "Resource": "arn:aws:s3:::company-reports/*"
+//   }]
+// }
+
+
+
+
+
+// // no founding 
+
+// {
+//   "Version": "2012-10-17",
+//   "Statement": [{
+//     "Sid": "AccountOnly",
+//     "Effect": "Allow",
+//     "Principal": { "AWS": "arn:aws:iam::123456789012:root" },
+//     "Action": "s3:GetObject",
+//     "Resource": "arn:aws:s3:::company-reports/*"
+//   }]
+// }
